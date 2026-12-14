@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сценарій: Вечори на Хуторі поблизу Деканьки</title>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --primary: #2563eb;
+            --hl-bg: #fef08a;
+            --hl-border: #eab308;
+            --hl-text: #854d0e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .header-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 36px 9px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .clear-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: none;
+        }
+
+        .clear-btn.visible {
+            display: block;
+        }
+
+        .color-picker {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f3f4f6;
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+
+        .color-picker span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-right: 4px;
+        }
+
+        .color-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .color-dot:hover {
+            transform: scale(1.1);
+        }
+
+        .color-dot.active {
+            border-color: #111827;
+            transform: scale(1.1);
+        }
+
+        .toggle-btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+            color: #374151;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn.active {
+            background: #111827;
+            color: #ffffff;
+            border-color: #111827;
+        }
+
+        .roles-bar {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: thin;
+        }
+
+        .role-tag {
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: #f3f4f6;
+            color: #374151;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            border: 1px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .role-tag:hover {
+            background: #e5e7eb;
+        }
+
+        .role-tag.active {
+            background: var(--hl-bg);
+            color: var(--hl-text);
+            border-color: var(--hl-border);
+            font-weight: 600;
+        }
+
+        .nav-status {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 5px 12px;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+        }
+
+        .nav-status.visible {
+            display: flex;
+        }
+
+        .nav-btn {
+            background: #ffffff;
+            border: 1px solid #93c5fd;
+            color: #1d4ed8;
+            border-radius: 4px;
+            padding: 2px 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-btn:hover {
+            background: #dbeafe;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 16px;
+        }
+
+        .cast-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+            padding: 20px 24px;
+            margin-bottom: 20px;
+        }
+
+        .cast-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 8px;
+        }
+
+        .cast-item {
+            padding: 7px 12px;
+            border-radius: 8px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .cast-item:hover {
+            background: #f3f4f6;
+        }
+
+        .cast-item.highlighted {
+            background-color: var(--hl-bg);
+            border-color: var(--hl-border);
+            color: var(--hl-text);
+            font-weight: 600;
+        }
+
+        .script-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+        }
+
+        .scene-header {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #111827;
+            margin: 28px 0 14px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #f3f4f6;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .scene-header:first-child {
+            margin-top: 0;
+        }
+
+        .scene-note {
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 12px;
+            border: 1px solid #fde68a;
+        }
+
+        .line {
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            border-left: 4px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .line.remark {
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.94rem;
+        }
+
+        .line.song {
+            padding-left: 24px;
+            color: #4b5563;
+            font-style: italic;
+        }
+
+        .char-name {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .actor-badge {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #6b7280;
+            margin-left: 4px;
+        }
+
+        .line.highlighted {
+            background-color: var(--hl-bg);
+            border-left-color: var(--hl-border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .line.highlighted .char-name,
+        .line.highlighted .actor-badge {
+            color: var(--hl-text);
+        }
+
+        .line.current-focus {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+
+        body.only-selected .line:not(.highlighted):not(.scene-header) {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .script-card, .cast-card {
+                padding: 16px;
+            }
+            .line {
+                padding: 6px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-container">
+        <div class="title-row">
+            <h1>🎭 Вечори на Хуторі поблизу Деканьки</h1>
+            <div class="nav-status" id="navStatus">
+                <span id="matchCounter">Знайдено: 0</span>
+                <button class="nav-btn" id="prevBtn" title="Попередня репліка">↑</button>
+                <button class="nav-btn" id="nextBtn" title="Наступна репліка">↓</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="roleSearch" class="search-input" placeholder="Введіть роль або ім'я актора (напр. Вакула, Кондратенко, Ельдар)...">
+                <button class="clear-btn" id="clearSearch" title="Очистити">✕</button>
+            </div>
+
+            <div class="color-picker" title="Колір виділення">
+                <span>Колір:</span>
+                <button class="color-dot active" style="background: #fef08a;" data-bg="#fef08a" data-border="#eab308" data-text="#854d0e"></button>
+                <button class="color-dot" style="background: #bbf7d0;" data-bg="#bbf7d0" data-border="#22c55e" data-text="#166534"></button>
+                <button class="color-dot" style="background: #bae6fd;" data-bg="#bae6fd" data-border="#0ea5e9" data-text="#075985"></button>
+                <button class="color-dot" style="background: #fbcfe8;" data-bg="#fbcfe8" data-border="#ec4899" data-text="#9d174d"></button>
+                <button class="color-dot" style="background: #e9d5ff;" data-bg="#e9d5ff" data-border="#a855f7" data-text="#6b21a8"></button>
+            </div>
+
+            <button class="toggle-btn" id="onlyRoleBtn">Тільки моя роль</button>
+        </div>
+
+        <div class="roles-bar" id="rolesBar"></div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="cast-card">
+        <div class="cast-title">📋 Розподіл ролей (натисніть на свою роль для підсвічування)</div>
+        <div class="cast-grid" id="castGrid"></div>
+    </div>
+
+    <div class="script-card" id="scriptContainer"></div>
+</div>
+
+<script>
+const castList = [
+    { role: "Вакула", actor: "Кондратенко 💚", searchKey: "вакула", aliases: ["вакула", "кондратенко"] },
+    { role: "Оксана", actor: "Настя П 💚", searchKey: "оксана", aliases: ["оксана", "настя п"] },
+    { role: "Чуб", actor: "Тімоха", searchKey: "чуб", aliases: ["чуб", "тімоха", "тимоха"] },
+    { role: "Солоха", actor: "Діана 💚", searchKey: "солоха", aliases: ["солоха", "солохи", "діана", "диана"] },
+    { role: "Чорт", actor: "Захар 💚", searchKey: "чорт", aliases: ["чорт", "захар"] },
+    { role: "Пацюк", actor: "Симоненко", searchKey: "пацюк", aliases: ["пацюк", "симоненко"] },
+    { role: "Дяк", actor: "Нікіта 💚", searchKey: "дʼяк", aliases: ["дʼяк", "дяк", "д'як", "нікіта", "никита"] },
+    { role: "Голова", actor: "Борсук", searchKey: "голова", aliases: ["голова", "пан голова", "борсук"] },
+    { role: "П’яниці", actor: "Бабенко 💚", searchKey: "п’яниця", aliases: ["п’яниці", "п'яниці", "п’яниця", "п'яниця", "пяниця", "алкаш", "бабенко"] },
+    { role: "Оповідач", actor: "?", searchKey: "автор", aliases: ["оповідач", "автор"] },
+    { role: "Княгиня", actor: "Настя С 💚", searchKey: "княгиня", aliases: ["княгиня", "настя с"] },
+    { role: "Прислуга", actor: "Ельдар 💚", searchKey: "помічник", aliases: ["прислуга", "помічник", "ельдар", "эльдар"] },
+    { role: "Бабульки", actor: "Ріта, Аня", searchKey: "бабка", aliases: ["бабульки", "бабка", "бабка1", "бабка2", "бабка 1", "бабка 2", "дід", "ріта", "рита", "аня"] },
+    { role: "Подружки Оксани", actor: "Саша, Єва, Марта, Соня 💚", searchKey: "подружка", aliases: ["подружки", "подружки оксани", "подружка 1", "подружка 2", "подружка 3", "подружка 4", "подруга 3", "подруга 4", "подруга 5", "саша", "єва", "ева", "марта", "соня"] },
+    { role: "Козаки", actor: "Арсен, Ваня, Діма, Руслан 💚", searchKey: "козак", aliases: ["козаки", "козак 1", "козак 2", "козак 3", "козаки хором", "арсен", "ваня", "діма", "дима", "руслан"] }
+];
+
+const rawScript = `Вечори на Хуторі поблизу Деканьки
+Сцена 1 (представлення)
+Вакула - Коваль і знатний художник на селі, а характером сміливий
+Оксана - Вередлива та примхлива дівчина
+Солоха - хитра та грайлива відьма, мати Вакули
+Дʼяк - балакучий любить гарно поїсти і теж не може втриматися від чар Солохи
+Чорт - підступний та корисливий намагається зашкодити та ненавидить Вакулу
+Пацюк - загадковий ледачкуватий та легкий на підйом чоловʼяга
+Чуб - батько Оксани заможний сварливий козак має напружені стосунки з Вакулою
+Княгиня - вишукана горда та велична жінка має високий статус. Поводиться стримано і впевнено
+Сцена 2
+Автор - Останній день перед Різдвом минув, настала ясна зимова Різдвяна ніч.
+(Солоха крала зорі, а чорт спостерігав за нею)
+Автор - Чорту Вакула був огидніше проповіді отця Кіндрата, бо вершиною його творчості була одна картина, намальована на церковній стіні
+(Чорт кричучи тікає від козака який бʼє його батогом. Він збігає з сцени зі сходів і бігає по залу та вертається на сцену, козак сходить зі сцени)
+Автор - З тих пір чорт поклявся мститися Вакулі
+(Вакула йшов по своїх справах, а чорт хотів йому завадити та заскочити на спину але Вакула не побачив його та випадково вдарив мішком)
+(Чорт почав бурчати та грозитися кулаком)
+[Сцена інша]
+Чуб - А ти Пацюче ще не був у дʼяка в новій хаті?
+(Оксана намотує батькові пояс. Чорт тишком нишком підглядає та підслуховує за ними)
+Пацюк - В нього збереться славна компанія: пан голова, пан писарь, козак Свербигуз та інші достойні лиця.
+Автор - Щоб вимістити на ковалі свою злобу, чорт вирішив вкрасти місяць. В тому сподіванні, що старий Чуб, навряд, в таку темряву вийде з хати. А коваль, що здавна був не владах з Чубом не наважиться зайти до його доньки Оксани.
+(У цей момент чорт приєднується до Солохи і краде місяць та кладе в мішок. Солоха повертається до нього вони ухмиляються. Село накриває темрява. Цей момент Чуб і Пацюк виходять з хати і дивуються повній темряві.)
+Пацюк - Куме глянь місяця немає
+Чуб - І правда. Тоді залишаємося вдома?
+Пацюк - Е ні куме пішли, пішли!!!
+[Сцена інша]
+(Чуб збирається заходити до хати, а Пацюк тягне його надвір та приговорює: пішли пішли куме. Оксана з подружками дивилися у вікно та зраділи, що вони пішли. Подружка доплітала Оксані косу. Подружки сходять зі сцени, а Оксана дивилася в дзеркало. Вакула дивиться на неї)
+Оксана - Ой чого це людям вздумалося прославляти мою красу. Брешуть люди ніяка я не красуня. Ну… хіба очі-брови мої. Що ж в цьому хорошого? В цьому задертому до гори носі.. і губах.. брешуть люди зовсім я не красуня
+(Оксана поправляє косу)
+Оксана - Гарна я. Ой яка ж я гарна.
+(Встає і крутиться)
+Вакула - (дивиться і каже.) чудна дівка. Дивиться ніяк не на дивиться, не намилується собою. Щей вихваляє себе в голос.
+(Він підкрадається з заду. Оксана лякається)
+Оксана - Ти навіщо сюди прийшов? Чи хочеш, щоб батько тебе вигнав?
+Вакула - Не любиш ти мене?
+Оксана - Принесеш княгинені черевички вийду за тебе. (посміхається) Йди додому тобі немає що тут ловити !
+(Вакула розчаровано збирається йти додому, але в двері стукають він відкриває їх, а там Чуб який починає співати)
+Чуб: КОЛЯД КОЛЯД.
+(Вакула проганяє його з криком)
+Вакула: ПІШОВ ГЕТЬ.
+(І сам йде звідти. А до Оксани повертаються подружки. Їх зустрічають парубки і вони йдуть усі разом кодувати)
+Пісня
+♪ Ой сивая та і зозулечка.
+♪ Щедрий вечір, добрий вечір, Добрим людям на здоров’я! [1]
+♪ Усі сади та й облітала, Щедрий вечір, добрий вечір, Добрим людям на здоров’я! [1]
+♪ А в одному та й не бувала, Щедрий вечір, добрий вечір, Добрим людям на здоров’я! [1]
+♪ А в тім саду три тереми: Щедрий вечір, добрий вечір, Добрим людям на здоров’я! [1]
+(Бабка сидячи говорить)
+Бабка: Ой же гарно калядують)
+Дід: А памятаєш? Було і ми с тобою ..
+[Сцена інша]
+(Чорт разом із місяцем йде до Солохи, Солоха погладила чорта та й говорить)
+Солоха : Мій ти ж косолапенький
+(Чорт починає танцювати перед Солохою. Вона запросила його до столу, вони випили, чорт щось розповідав їй на вухо, а вона сміялася. Тут роздається стукіт в двері.)
+Пан голова - Солоха відкривай.
+Солоха - пан голова
+(Вони починають метушитися і відьма запихує чорта в мішок. Солоха йде зустрічати голову)
+Солоха - ласкаво просимо пане голово
+Пан голова - Вечір добрий
+(Солоха взяла піднос з наливкою і підійшла до гостя. Пан голова перехрестився і попив, вони посміялися, чорт дьоргається, стук в двері)
+Дʼяк - Ой, Солохо, голубонько моя, любʼязна та пречудова, чи не зволиш дати мені свого кисету.
+Голова - Дʼяк! Сховай мене куди небудь!
+(Метушаться бігають по сцені. Голова пробує залізти під стіл а Солоха витягує його та пхає в мішок. В цей момент чорт підглядає за ними.)
+Солоха - проходьте Осип Нікіфорович
+(Вона знімає з нього шапку)
+Дʼяк - Зичу тобі здоров’я добробуту та мирного життя на многії літа.
+(Перехрещується і кланяється)
+Солоха - Спасибі Осип Нікіфорович
+Дʼяк - Неочікувано?
+(Він Тягнеться обійнятися але вона починає розгортати з нього шарф)
+Солоха - Ну, що ви, що ви Осип Нікіфорович
+(Він знову тягнеться за обіймами, а вона йде класти шарф.)
+Дʼяк - А, що це у вас чарівна Солохо?
+(Показує на шию)
+Солохи - А ви ніби не знаєте Осип Нікіфорович!? Шия
+Дʼяк - Шия?
+Солоха - А на шиї маніста
+Дʼяк - маніста!?
+(Вони встають зі столу Дʼяк на ходу одягається і вони йдуть з дому. Після нього заходить Вакула)
+Вакула - На носі Різдво, а в хаті купа сміття
+(Хватає мішок з Чортом і йде. По дорозі зустрічає Оксану з компанією)
+Подружка 1 - Чи багато наколядував?
+Подружка 2 - А княгинені черевички дістав?
+Оксана - Дістанеш, Ковале, княгинені черевички, вийду за тебе заміж!
+(Вона розвернулась і пішла до них. Починають йти. Він кричить усі різко розвертаються)
+Вакула - Оксана! Прощавай, шукай собі іншого! Дурач кого хочеш, а мене на цьому світі більше не побачиш!
+(Він тікає зі сцени, а дівчата тікають сміючись. Це все бачили бабки)
+Бабка1 - Коваль повісився
+Бабка2 - Коваль втопися
+(Біжать кричать. Коваль кидає мішок. Тут з мішка вилазить чорт. Вакула дивується але швидко хватає його за плечі)
+Вакула - Кажи де взяти княгинені черевички?!?
+Чорт - Ясне діло в княгині
+Вакула - Тоді вези мене у Київ
+Чорт - Оксана буде сьогодні ж наша, але ти знаєш, що без контракта діла не буде.
+Вакула - Ну за таку ціну я готовий стати твоїм. я чув, що в вас договір кровʼю підписують
+(Чорт махає головою)
+Вакула - Зараз тільки дістану гвіздок
+(Вакула хватає його за хвіст і бʼє його. Чарт верещить)
+Вакула - Вези мене прямо до княгині в Київ!
+Чорт - в Київ?!
+Вакула - Так
+Чорт - ЕХ поїхали
+Сцена 3
+(Вони сходять зі сцени.)
+Автор - Чорт швидко привіз Вакулу до столиці.
+(РОЗМОВА ЗА КУЛІСАМИ)
+Вакула - Веди мене до козаків
+(Чорт сміється)
+Чорт - Готово!
+Вакула - А тепер лізь в кешеню.
+(Чорт щось бурчить але слухається)
+Сцена 4
+(П’яниця вибігає на сцену і кричить)
+П’яниця - От проклята шинкарка. Чорт їй би коси повидирав.
+(Впав)
+П’яниця - Щоб тобі горшком по довбешці стукнуло
+(Сміючись виходить зі сцени)
+Сцена 5
+(Вакула заходить до козаків, які про щось розмовляють)
+Вакула - Доброго вечора!
+Козаки хором - Доброго!
+Козак 1 - Що ти тут забув чоловіче?
+Вакула - Треба переговорити з княгинею
+Козак 2 - І про, що ти зібрався з нею говорити?
+Вакула - Потрібна її допомога.
+(Заходить помічник княгині)
+Помічник - Зараз ви зможете побачитися з правителькою. Не забудьте говорити так, як я вас навчив.
+Козак3 - Не забудемо батько.
+Вакула - Це князь?
+Козак 2 - Який тобі князь? Це помічник її величності.
+(Настала тиша козаки стали по місцям Вакула став в центр)
+Княгиня - Встаньте!
+Козаки хором - Не встанемо мамо, помремо, помремо, а те встанемо
+Княгиня - (звертається до помічника) Ти сьогодні обіцяв познайомити мене з моїм народом, якого я до сих пір не бачила. Чи добре вас тут забеспечують?
+Козак 2 - Добре!
+Козак 1 - Та спасибі мамо. Кормлять добре.
+Козак 3 - Чому б не жити як небуть .
+(Княгиня косо дивиться на помічника, і притягує ммммм.)
+Княгиня - Так чого ж ви хочете?
+Чорт - (шепоче) пора
+(Вакула підскакує і кричить)
+Вакула - Ваша величносте не наказуйте стратити, а наказуйте милувати!
+(Всі його починають зупиняти)
+Княгиня - Залиште його! Нуу
+Вакула - Якщо не секрет з чого зроблені черевички, що на ногах ваших? Що якщо б моя жінка такі одягнула?
+(Княгиня сміється)
+Княгиня - Часом мені дуже подобається таке простота душі
+(Помічник віддає Вакуолі черевички. Радий Вакула летить назад до дому)
+Сцена 6
+(До Оксани приходять подруги і розповідають плітки про Вакула)
+Подруга 3 - Ти чула, що казали про коваля?
+Оксана - Ні, а, що
+Подруга 4 - як? Всі знають, а ти ще ні!
+Оксана - Та розповідайте вже!
+Подруга 3 - Кажуть, що Вакула повісився
+Подруга 5 - А я чула, що втопився!
+Оксана - Як втопився?! Як повісився?! Боже це все через мене!
+Подруга 4 - Ну, що ти таке кажеш?
+Подруга 5 - Ти не винна!
+Оксана - Ні ні ні це все я!
+Подруга 4 - Не кажи дурні, сам винен!
+(Роздається стукіт у двері. Заходить Вакула. Дівчата сильно злякалися)
+Вакула - Оксанка я приніс! Приніс черевички, які носить сама княжна.
+Оксана - Не потрібні мені ці черевички.`;
+
+const scriptContainer = document.getElementById('scriptContainer');
+const rolesBar = document.getElementById('rolesBar');
+const castGrid = document.getElementById('castGrid');
+const roleSearch = document.getElementById('roleSearch');
+const clearSearch = document.getElementById('clearSearch');
+const onlyRoleBtn = document.getElementById('onlyRoleBtn');
+const navStatus = document.getElementById('navStatus');
+const matchCounter = document.getElementById('matchCounter');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+let highlightedElements = [];
+let currentFocusIndex = -1;
+
+// Рендер таблиці акторів і тегів швидкого вибору
+castList.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'role-tag';
+    btn.textContent = `${item.role} (${item.actor.replace('💚', '').trim()})`;
+    btn.dataset.role = item.role.toLowerCase();
+    btn.onclick = () => toggleRoleSelection(item.role);
+    rolesBar.appendChild(btn);
+
+    const card = document.createElement('div');
+    card.className = 'cast-item';
+    card.dataset.role = item.role.toLowerCase();
+    card.innerHTML = `<strong>${item.role}</strong> — ${item.actor}`;
+    card.onclick = () => toggleRoleSelection(item.role);
+    castGrid.appendChild(card);
+});
+
+function toggleRoleSelection(roleName) {
+    if (roleSearch.value.trim().toLowerCase() === roleName.toLowerCase()) {
+        roleSearch.value = '';
+    } else {
+        roleSearch.value = roleName;
+    }
+    updateHighlight();
+}
+
+function getActorForSpeaker(speakerRaw) {
+    const s = speakerRaw.toLowerCase().replace(/'/g, 'ʼ').trim();
+    for (const item of castList) {
+        if (item.aliases.some(alias => s === alias || s.startsWith(alias))) {
+            return item.actor;
+        }
+    }
+    return null;
+}
+
+// Парсинг сценарію
+const lines = rawScript.split('
+').map(l => l.trim()).filter(Boolean);
+
+lines.forEach(line => {
+    const div = document.createElement('div');
+
+    if (/^Сцена\s+\d+/i.test(line) || /^Вечори на/i.test(line) || line === 'Пісня') {
+        div.className = 'scene-header';
+        div.textContent = line;
+    } else if (line === '[Сцена інша]') {
+        div.className = 'scene-header';
+        div.innerHTML = `<span class="scene-note">🔄 Сцена інша (перехід)</span>`;
+    } else if (line.startsWith('(') && line.endsWith(')')) {
+        div.className = 'line remark';
+        div.textContent = line;
+        div.dataset.remark = line.toLowerCase();
+    } else if (line.startsWith('♪')) {
+        div.className = 'line song';
+        div.textContent = line;
+    } else {
+        div.className = 'line dialogue';
+        const match = line.match(/^([^:-]+?)\s*[-:]\s*(.+)$/);
+        if (match) {
+            const speaker = match[1].trim();
+            const speech = match[2].trim();
+            const actor = getActorForSpeaker(speaker);
+            div.dataset.speaker = speaker.toLowerCase().replace(/'/g, 'ʼ');
+            div.dataset.actor = actor ? actor.toLowerCase() : '';
+            
+            const actorHtml = actor ? `<span class="actor-badge">(${actor})</span>` : '';
+            div.innerHTML = `<span class="char-name">${speaker}</span> ${actorHtml} — ${speech}`;
+        } else {
+            div.textContent = line;
+        }
+    }
+
+    scriptContainer.appendChild(div);
+});
+
+function resolveSearchAliases(query) {
+    const q = query.trim().toLowerCase().replace(/'/g, 'ʼ');
+    if (!q) return { aliases: [], matchedRole: null };
+
+    for (const item of castList) {
+        if (item.role.toLowerCase() === q || item.aliases.some(a => a === q || a.includes(q))) {
+            return { aliases: item.aliases, matchedRole: item.role.toLowerCase() };
+        }
+    }
+    return { aliases: [q], matchedRole: null };
+}
+
+function updateHighlight() {
+    const query = roleSearch.value;
+    clearSearch.classList.toggle('visible', query.length > 0);
+    
+    const { aliases, matchedRole } = resolveSearchAliases(query);
+    highlightedElements = [];
+    currentFocusIndex = -1;
+
+    document.querySelectorAll('.role-tag, .cast-item').forEach(el => {
+        const isMatch = matchedRole && el.dataset.role === matchedRole;
+        el.classList.toggle('active', isMatch);
+        if (el.classList.contains('cast-item')) {
+            el.classList.toggle('highlighted', isMatch);
+        }
+    });
+
+    document.querySelectorAll('.line').forEach(line => {
+        line.classList.remove('highlighted', 'current-focus');
+        if (aliases.length === 0) return;
+
+        const speaker = line.dataset.speaker || '';
+        const actor = line.dataset.actor || '';
+        const remark = line.dataset.remark || '';
+
+        const isSpeakerMatch = aliases.some(alias => speaker === alias || speaker.includes(alias));
+        const isActorMatch = aliases.some(alias => actor.includes(alias));
+        const isRemarkMatch = aliases.includes('помічник') && remark.includes('помічник');
+
+        if (isSpeakerMatch || isActorMatch || isRemarkMatch) {
+            line.classList.add('highlighted');
+            highlightedElements.push(line);
+        }
+    });
+
+    if (highlightedElements.length > 0) {
+        navStatus.classList.add('visible');
+        matchCounter.textContent = `Реплік: ${highlightedElements.length}`;
+        focusLine(0, false);
+    } else if (query.trim().length > 0) {
+        navStatus.classList.add('visible');
+        matchCounter.textContent = `Нічого не знайдено`;
+    } else {
+        navStatus.classList.remove('visible');
+    }
+}
+
+function focusLine(index, shouldScroll = true) {
+    if (highlightedElements.length === 0) return;
+    highlightedElements.forEach(el => el.classList.remove('current-focus'));
+    
+    currentFocusIndex = (index + highlightedElements.length) % highlightedElements.length;
+    const target = highlightedElements[currentFocusIndex];
+    target.classList.add('current-focus');
+    
+    matchCounter.textContent = `${currentFocusIndex + 1} з ${highlightedElements.length}`;
+    if (shouldScroll) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+
+roleSearch.addEventListener('input', updateHighlight);
+
+clearSearch.addEventListener('click', () => {
+    roleSearch.value = '';
+    updateHighlight();
+});
+
+prevBtn.addEventListener('click', () => focusLine(currentFocusIndex - 1, true));
+nextBtn.addEventListener('click', () => focusLine(currentFocusIndex + 1, true));
+
+onlyRoleBtn.addEventListener('click', () => {
+    onlyRoleBtn.classList.toggle('active');
+    document.body.classList.toggle('only-selected');
+});
+
+document.querySelectorAll('.color-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        
+        document.documentElement.style.setProperty('--hl-bg', dot.dataset.bg);
+        document.documentElement.style.setProperty('--hl-border', dot.dataset.border);
+        document.documentElement.style.setProperty('--hl-text', dot.dataset.text);
+    });
+});
+</script>
+
+</body>
+</html>
